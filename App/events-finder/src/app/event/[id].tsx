@@ -21,6 +21,7 @@ import { deleteEvent, getEventById, getPrivateDetails, PrivateDetails } from '..
 import { setGoing } from '../../data/friendService';
 import { useAuth } from '../../hooks/useAuth';
 import { useGoing } from '../../hooks/useGoing';
+import { useSaved } from '../../hooks/useSaved';
 import { categoryLabels, radius, withAlpha } from '../../theme';
 import { Coords, Event, Profile } from '../../types';
 import { PRIVATE_AREA_RADIUS_M } from '../../utils/geo';
@@ -45,7 +46,9 @@ export default function EventDetailScreen() {
   const [savingGoing, setSavingGoing] = useState(false);
   // The real address of a private event, for its host and their friends.
   const [privateDetails, setPrivateDetails] = useState<PrivateDetails | null>(null);
-  const event = getEventById(id);
+  const saved = useSaved();
+  // Saved events keep a copy on the device, so they still open after the app restarts.
+  const event = getEventById(id) ?? saved.getSaved(id);
   const going = useGoing(event ? [event.id] : NO_EVENTS).get(event?.id ?? '') ?? NO_PEOPLE;
   const myId = session?.user.id;
   const isPrivate = event?.addressPrivate === true;
@@ -80,6 +83,7 @@ export default function EventDetailScreen() {
   const hideSpot = isPrivate && !exactSpot;
 
   const imGoing = going.some((p) => p.id === myId);
+  const isSaved = saved.isSaved(event.id);
   const friendsGoing = going.filter((p) => p.id !== myId);
 
   const toggleGoing = async () => {
@@ -175,32 +179,53 @@ export default function EventDetailScreen() {
         <Text style={styles.body}>{event.description}</Text>
       </View>
 
-      <Pressable
-        onPress={toggleGoing}
-        disabled={savingGoing}
-        accessibilityRole="button"
-        accessibilityState={{ selected: imGoing, busy: savingGoing }}
-        style={({ pressed }) => [
-          styles.goingButton,
-          imGoing ? { backgroundColor: category.color, borderColor: category.color } : { borderColor: category.color },
-          pressed && styles.pressed,
-        ]}
-      >
-        {savingGoing ? (
-          <ActivityIndicator color={imGoing ? colors.onCategory : category.color} />
-        ) : (
-          <>
-            <MaterialCommunityIcons
-              name={imGoing ? 'check-circle' : 'hand-wave'}
-              size={20}
-              color={imGoing ? colors.onCategory : category.color}
-            />
-            <Text style={[styles.goingText, { color: imGoing ? colors.onCategory : category.color }]}>
-              {imGoing ? "You're going" : "I'm going"}
-            </Text>
-          </>
-        )}
-      </Pressable>
+      <View style={styles.actions}>
+        <Pressable
+          onPress={toggleGoing}
+          disabled={savingGoing}
+          accessibilityRole="button"
+          accessibilityState={{ selected: imGoing, busy: savingGoing }}
+          style={({ pressed }) => [
+            styles.goingButton,
+            styles.actionGrow,
+            imGoing
+              ? { backgroundColor: category.color, borderColor: category.color }
+              : { borderColor: category.color },
+            pressed && styles.pressed,
+          ]}
+        >
+          {savingGoing ? (
+            <ActivityIndicator color={imGoing ? colors.onCategory : category.color} />
+          ) : (
+            <>
+              <MaterialCommunityIcons
+                name={imGoing ? 'check-circle' : 'hand-wave'}
+                size={20}
+                color={imGoing ? colors.onCategory : category.color}
+              />
+              <Text style={[styles.goingText, { color: imGoing ? colors.onCategory : category.color }]}>
+                {imGoing ? "You're going" : "I'm going"}
+              </Text>
+            </>
+          )}
+        </Pressable>
+        <Pressable
+          onPress={() => saved.toggleSaved(event)}
+          accessibilityRole="button"
+          accessibilityLabel={isSaved ? 'Remove from saved' : 'Save event'}
+          accessibilityState={{ selected: isSaved }}
+          style={({ pressed }) => [
+            styles.goingButton,
+            styles.saveButton,
+            isSaved && { backgroundColor: withAlpha(category.color, 0.16) },
+            { borderColor: category.color },
+            pressed && styles.pressed,
+          ]}
+        >
+          <MaterialCommunityIcons name={isSaved ? 'heart' : 'heart-outline'} size={20} color={category.color} />
+          <Text style={[styles.goingText, { color: category.color }]}>{isSaved ? 'Saved' : 'Save'}</Text>
+        </Pressable>
+      </View>
 
       {friendsGoing.length > 0 && (
         <View style={styles.section}>
@@ -306,6 +331,16 @@ const useStyles = createThemedStyles((colors) => ({
     borderRadius: radius.md,
     borderCurve: 'continuous',
     borderWidth: 1.5,
+  },
+  actions: {
+    flexDirection: 'row',
+    gap: 10,
+  },
+  actionGrow: {
+    flex: 1,
+  },
+  saveButton: {
+    paddingHorizontal: 18,
   },
   goingText: {
     fontSize: 16,

@@ -3,6 +3,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useMemo } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { AuthProvider } from '../hooks/useAuth';
+import { SavedEventsProvider } from '../hooks/useSaved';
 import { ThemePreferenceProvider, useTheme } from '../hooks/useTheme';
 
 export default function RootLayout() {
@@ -10,7 +11,9 @@ export default function RootLayout() {
     <GestureHandlerRootView style={{ flex: 1 }}>
       <ThemePreferenceProvider>
         <AuthProvider>
-          <ThemedStack />
+          <SavedEventsProvider>
+            <ThemedStack />
+          </SavedEventsProvider>
         </AuthProvider>
       </ThemePreferenceProvider>
     </GestureHandlerRootView>
