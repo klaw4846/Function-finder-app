@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Project Log</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 760px; margin: 32px auto; padding: 0 16px; color: #222; background: #fff; }
+    h1 { margin-bottom: 0; }
+    h2 { border-bottom: 2px solid #6c5ce7; padding-bottom: 4px; margin-top: 32px; }
+    .fill { min-height: 2.2em; border: 1px dashed #aaa; border-radius: 6px; padding: 8px; margin: 6px 0 14px; }
+    .fill:empty::before { content: attr(data-hint); color: #999; }
+    @media print { .fill { border: none; padding: 0; } .fill:empty::before { content: ""; } .tip { display: none; } }
+    .tip { background: #fff8e1; padding: 10px; border-radius: 6px; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <p class="tip">Click any dashed box and type. Paste your chat and screenshot (Cmd+V) into the boxes. When done: Cmd+P → "Save as PDF".</p>
+
+  <h1>AI Build Day — Project Log</h1>
+  <p>Name: <span class="fill" contenteditable data-hint="Your name" style="display:inline-block;min-width:200px"></span>
+     &nbsp; Date: November 20, 2026</p>
+  <p>App: <strong>Weekend Events</strong> — a single-page app (index.html) for browsing events by category and RSVPing.</p>
+
+  <h2>1. What Claude built (my words)</h2>
+  <div class="fill" contenteditable data-hint="Write one line yourself"></div>
+
+  <h2>2. Two things I learned (my words)</h2>
+  <div class="fill" contenteditable data-hint="Thing 1 … Thing 2 …"></div>
+
+  <h2>3. The change I made myself (my words)</h2>
+  <div class="fill" contenteditable data-hint="What you changed and where in the code"></div>
+
+  <h2>4. Summary of how Claude responded to my requests</h2>
+  <ul>
+    <li><strong>Build:</strong> Created one HTML file with three parts: CSS styles, HTML structure, and JavaScript behavior. The app shows six sample events, category filter buttons (All, Music, Food, Sports), and an "I'm going!" button on each card that updates a counter message.</li>
+    <li><strong>Explain:</strong> Walked through the code at a beginner level — how the events list is stored as data, how <code>showEvents()</code> draws cards, and how <code>addEventListener("click", …)</code> makes the app respond when the user taps a filter or RSVP button.</li>
+    <li><strong>Quiz:</strong> Asked three questions about how the app responds to clicks.</li>
+    <li><strong>Change:</strong> Pointed to where a change could be made (the <code>--accent</code> color, page text, or the messages in <code>updateMessage()</code>) but did not write the change — I made it myself.</li>
+    <li><strong>Log:</strong> Generated this log template and summary.</li>
+  </ul>
+
+  <h2>5. Chat transcript</h2>
+  <div class="fill" contenteditable data-hint="Paste the chat here (in Claude Code, type /export to copy it)"></div>
+
+  <h2>6. Screenshot of my app</h2>
+  <div class="fill" contenteditable data-hint="Paste your screenshot here (Cmd+Shift+4 then Cmd+V, or Cmd+Ctrl+Shift+4 to copy straight to clipboard)" style="min-height:120px"></div>
+</body>
+</html>

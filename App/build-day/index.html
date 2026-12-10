@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Weekend Events</title>
+
+  <!-- ===== PART 1: STYLE (how it looks) ===== -->
+  <style>
+    :root {
+      --accent: #6c5ce7;      /* main color for buttons and highlights */
+      --bg: #f5f5fa;          /* page background */
+      --card: #ffffff;        /* event card background */
+      --text: #222;
+    }
+    body {
+      font-family: system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 16px;
+    }
+    h1 { color: var(--accent); margin-bottom: 4px; }
+    .filters button {
+      border: 2px solid var(--accent);
+      background: white;
+      color: var(--accent);
+      padding: 8px 14px;
+      border-radius: 20px;
+      margin: 4px 4px 4px 0;
+      cursor: pointer;
+      font-size: 15px;
+    }
+    .filters button.active { background: var(--accent); color: white; }
+    .card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 14px;
+      margin: 12px 0;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    }
+    .card h3 { margin: 0 0 4px; }
+    .going-btn {
+      margin-top: 8px;
+      padding: 6px 12px;
+      border: none;
+      border-radius: 8px;
+      background: #dfe6e9;
+      cursor: pointer;
+    }
+    .going-btn.on { background: #00b894; color: white; }
+    #message { font-weight: bold; margin-top: 12px; }
+  </style>
+</head>
+<body>
+
+  <!-- ===== PART 2: STRUCTURE (what's on the page) ===== -->
+  <h1>Weekend Events</h1>
+  <p>Pick a category, then tap "I'm going!" on events you like.</p>
+
+  <div class="filters">
+    <button class="active" data-category="All">All</button>
+    <button data-category="Music">Music</button>
+    <button data-category="Food">Food</button>
+    <button data-category="Sports">Sports</button>
+  </div>
+
+  <p id="message">You're going to 0 events.</p>
+
+  <div id="event-list"></div>
+
+  <!-- ===== PART 3: BEHAVIOR (how it responds to you) ===== -->
+  <script>
+    // The data: a list of events. Each one is an object with properties.
+    const events = [
+      { name: "Jazz in the Park",   category: "Music",  day: "Saturday 6pm" },
+      { name: "Taco Festival",      category: "Food",   day: "Saturday 12pm" },
+      { name: "5K Fun Run",         category: "Sports", day: "Sunday 8am" },
+      { name: "Indie Band Night",   category: "Music",  day: "Friday 9pm" },
+      { name: "Farmers Market",     category: "Food",   day: "Sunday 10am" },
+      { name: "Pickup Basketball",  category: "Sports", day: "Saturday 3pm" }
+    ];
+
+    // Remembers which events the user said they're going to.
+    const going = new Set();
+
+    // Draws the event cards on the page for the chosen category.
+    function showEvents(category) {
+      const list = document.getElementById("event-list");
+      list.innerHTML = ""; // clear old cards
+
+      events.forEach(function (event) {
+        if (category !== "All" && event.category !== category) return; // skip
+
+        const card = document.createElement("div");
+        card.className = "card";
+        const isGoing = going.has(event.name);
+        card.innerHTML =
+          "<h3>" + event.name + "</h3>" +
+          "<div>" + event.category + " · " + event.day + "</div>" +
+          "<button class='going-btn " + (isGoing ? "on" : "") + "'>" +
+            (isGoing ? "✓ Going" : "I'm going!") +
+          "</button>";
+
+        // When the "I'm going!" button is clicked...
+        card.querySelector(".going-btn").addEventListener("click", function () {
+          if (going.has(event.name)) {
+            going.delete(event.name);   // un-RSVP
+          } else {
+            going.add(event.name);      // RSVP
+          }
+          updateMessage();
+          showEvents(category);         // redraw so the button changes
+        });
+
+        list.appendChild(card);
+      });
+    }
+
+    // Updates the "You're going to X events" line.
+    function updateMessage() {
+      const count = going.size;
+      const msg = document.getElementById("message");
+      if (count === 0) {
+        msg.textContent = "You're going to 0 events.";
+      } else if (count >= 3) {
+        msg.textContent = "You're going to " + count + " events. Busy weekend! 🎉";
+      } else {
+        msg.textContent = "You're going to " + count + " event(s).";
+      }
+    }
+
+    // When a filter button is clicked, highlight it and show that category.
+    document.querySelectorAll(".filters button").forEach(function (button) {
+      button.addEventListener("click", function () {
+        document.querySelectorAll(".filters button").forEach(b => b.classList.remove("active"));
+        button.classList.add("active");
+        showEvents(button.dataset.category);
+      });
+    });
+
+    // Show everything when the page first loads.
+    showEvents("All");
+  </script>
+</body>
+</html>
