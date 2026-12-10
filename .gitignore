@@ -1,0 +1,4 @@
+# macOS folder settings
+.DS_Store
+# Old copy of the Expo starter template; the real app is App/events-finder
+App/events-finder/function-finder/
