@@ -4,6 +4,12 @@ A React Native (Expo) app that shows parties and events near you on a map, with 
 
 The map shows events people post in the app, plus made-up sample events placed around whatever area you're looking at, so the map always has something on it.
 
+## Try it on the web
+
+Live site: https://klaw4846.github.io/Function-finder-app/
+
+The web version is built and published to GitHub Pages by `.github/workflows/deploy-pages.yml` on every push to `main`. The map only appears in the phone app; on the web, events show as a list.
+
 ## Run it
 
 1. Install the **Expo Go** app on your phone (App Store / Google Play).
@@ -23,6 +29,7 @@ The map shows events people post in the app, plus made-up sample events placed a
 - **Settings tab:** optionally sign in or create an account (email + password)
 - **Create an event** that appears on everyone's map, and manage it from **My events**
 - **Social media links** (Instagram, TikTok, X, Facebook, Snapchat) on your profile, shown on the events you host
+- **Saved events:** tap ♡ Save on any event to keep it in the **Saved** tab (stored on your device)
 
 ## Set up accounts (Supabase)
 

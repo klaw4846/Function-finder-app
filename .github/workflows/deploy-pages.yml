@@ -1,0 +1,65 @@
+# Builds the web version of the Events Finder app and publishes it to GitHub Pages.
+# Runs on every push to main, or by hand from the Actions tab ("Run workflow").
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Only one deploy at a time; a newer push replaces an older one that's still waiting.
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: App/events-finder
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: App/events-finder/package-lock.json
+
+      - name: Install packages
+        run: npm ci
+
+      - name: Build the website
+        # Keys come from the repo's Settings → Secrets and variables → Actions.
+        # Any that are missing are left empty, and the app falls back to sample events.
+        env:
+          EXPO_PUBLIC_TICKETMASTER_API_KEY: ${{ secrets.EXPO_PUBLIC_TICKETMASTER_API_KEY }}
+          EXPO_PUBLIC_SEATGEEK_CLIENT_ID: ${{ secrets.EXPO_PUBLIC_SEATGEEK_CLIENT_ID }}
+          EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.EXPO_PUBLIC_SUPABASE_URL }}
+          EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.EXPO_PUBLIC_SUPABASE_ANON_KEY }}
+        run: |
+          npx expo export --platform web --output-dir dist
+          # GitHub Pages shows 404.html for addresses it doesn't know, like /event/123.
+          # Making it a copy of the app lets the app open the right screen itself.
+          cp dist/index.html dist/404.html
+          touch dist/.nojekyll
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: App/events-finder/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
